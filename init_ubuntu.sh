@@ -31,6 +31,24 @@ if [ ! -f "$HOME/.vimrc" ]; then
     rm -f /tmp/vimrc
 fi
 
+# vim 自带 svelte 文件类型识别，但没有配色规则；用自带的 html/typescript/css 拼一个
+mkdir -p ~/.vim/syntax
+cat > ~/.vim/syntax/svelte.vim << 'EOF'
+" Svelte = HTML + TypeScript + CSS + {模板表达式}
+if exists('b:current_syntax') | finish | endif
+runtime! syntax/html.vim
+unlet! b:current_syntax
+syntax include @svelteTS syntax/typescript.vim
+unlet! b:current_syntax
+
+syntax region svelteScript matchgroup=htmlTag start=+<script\>[^>]*>+ end=+</script>+ contains=@svelteTS keepend
+syntax region svelteExpr matchgroup=Special start=+{+ end=+}+ contains=@svelteTS,svelteExpr containedin=htmlTag,htmlString,htmlValue,htmlH1,htmlH2,htmlH4,htmlLink,htmlBold
+syntax match svelteBlock +{[#:/@]\w\++hs=s+1 contained containedin=svelteExpr
+highlight default link svelteBlock Statement
+syntax sync fromstart
+let b:current_syntax = 'svelte'
+EOF
+
 
 # 先下到临时文件，成功且非空才替换；直接 -o ~/.bashrc 遇到 404/断网会把 .bashrc 写成空文件或错误页
 grep -q history-search-backward ~/.bashrc || {
