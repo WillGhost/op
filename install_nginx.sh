@@ -65,5 +65,23 @@ $installdir/sbin/nginx
 
 grep -q nginx /etc/rc.local || echo "$installdir/sbin/nginx" >> /etc/rc.local
 
+# 日志轮转
+if [ -d /etc/logrotate.d ]; then
+    cat > /etc/logrotate.d/nginx <<EOF
+$installdir/logs/*.log {
+    size 100M
+    rotate 5
+    missingok
+    notifempty
+    compress
+    delaycompress
+    sharedscripts
+    postrotate
+        [ -f $installdir/logs/nginx.pid ] && kill -USR1 \$(cat $installdir/logs/nginx.pid) || true
+    endscript
+}
+EOF
+fi
+
 echo "Done. Nginx $version installed at $installdir"
 $installdir/sbin/nginx -v
