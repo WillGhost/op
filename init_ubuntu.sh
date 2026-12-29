@@ -150,6 +150,11 @@ EOF
 sysctl --system > /dev/null
 sysctl net.ipv4.tcp_congestion_control net.core.default_qdisc
 
+# Debian 13 起 /tmp 默认是内存盘(tmpfs)，残留文件会一直占内存；改回硬盘，下次重启后生效
+if (. /etc/os-release && [ "$ID" = debian ] && [ "$VERSION_ID" = 13 ]); then
+    systemctl mask tmp.mount
+fi
+
 [ -d ~/.ssh ] || (mkdir ~/.ssh && chmod 700 ~/.ssh)
 
 
