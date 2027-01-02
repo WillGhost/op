@@ -13,7 +13,7 @@ APT_GET=(apt-get -y -q -o DPkg::Lock::Timeout=600 \
 #sed -i 's/archive.ubuntu.com/mirrors.aliyun.com/g' /etc/apt/sources.list
 
 "${APT_GET[@]}" update
-"${APT_GET[@]}" upgrade
+"${APT_GET[@]}" --with-new-pkgs upgrade
 #apt install -y tzdata
 ln -snf /usr/share/zoneinfo/Asia/Singapore /etc/localtime && echo 'Asia/Singapore' > /etc/timezone
 
